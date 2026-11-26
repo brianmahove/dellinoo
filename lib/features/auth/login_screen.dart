@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/iconly.dart';
 import '../../core/theme.dart';
@@ -118,98 +119,148 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final canPop = context.canPop();
     return Scaffold(
       body: AuthBackdrop(
+        bold: true,
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            children: [
-              AuthHeader(showBack: canPop),
-              const SizedBox(height: 16),
-              const Text(
-                'Welcome Back!',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.primary),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Log in to continue your shopping experience with Dellinoo.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.muted, height: 1.4),
-              ),
-              const SizedBox(height: 22),
-              AuthField(
-                pill: true,
-                controller: _identifier,
-                icon: IconlyLight.message,
-                hint: 'Email Address',
-                keyboardType: TextInputType.emailAddress,
-                onChanged: (_) => setState(() {}),
-              ),
-              AuthField(
-                pill: true,
-                controller: _password,
-                icon: IconlyLight.lock,
-                hint: 'Password',
-                obscure: true,
-                textInputAction: TextInputAction.done,
-                onChanged: (_) => setState(() {}),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: _forgotPassword,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
-                    child: Text(
-                      'Forgot Password?',
-                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 13),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              AuthGradientButton(label: 'Log In', loading: _submitting, onPressed: _valid ? _logIn : null),
-              const SizedBox(height: 20),
-              const AuthDivider(label: 'or log in with'),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: AuthSocialButton(
-                      compact: true,
-                      provider: SocialProvider.google,
-                      onTap: _submitting ? () {} : _google,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AuthSocialButton(
-                      compact: true,
-                      provider: SocialProvider.apple,
-                      onTap: () => _social('Apple'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              AuthSocialButton(provider: SocialProvider.facebook, onTap: _submitting ? () {} : _facebook),
-              const SizedBox(height: 24),
-              Center(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+          // Fits one screen with no scrolling; it only scrolls when the keyboard squeezes it.
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 4, 24, 12),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight - 16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Don't have an account? ", style: TextStyle(color: AppColors.ink)),
-                    GestureDetector(
-                      onTap: () => context.push('/signup'),
-                      child: const Text(
-                        'Sign Up',
-                        style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 16),
-                      ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AuthHeader(showBack: canPop, stacked: true),
+                        const SizedBox(height: 8),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'Welcome Back!',
+                            maxLines: 1,
+                            style: GoogleFonts.urbanist(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Log in to continue your shopping experience with Dellinoo.',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.urbanist(
+                            color: AppColors.ink.withValues(alpha: 0.7),
+                            fontWeight: FontWeight.w600,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                    // TODO(design): the mock-up shows the product photo cluster between the heading and the
+                    // fields (same transparent PNG as the welcome screen).
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AuthField(
+                          pill: true,
+                          spacing: 10,
+                          controller: _identifier,
+                          icon: IconlyLight.message,
+                          hint: 'Email Address',
+                          keyboardType: TextInputType.emailAddress,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        AuthField(
+                          pill: true,
+                          spacing: 4,
+                          controller: _password,
+                          icon: IconlyLight.lock,
+                          hint: 'Password',
+                          obscure: true,
+                          textInputAction: TextInputAction.done,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: GestureDetector(
+                            onTap: _forgotPassword,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Text(
+                                'Forgot Password?',
+                                style: GoogleFonts.urbanist(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AuthGradientButton(label: 'Log In', loading: _submitting, onPressed: _valid ? _logIn : null),
+                        const SizedBox(height: 12),
+                        const AuthDivider(label: 'or log in with'),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AuthSocialButton(
+                                compact: true,
+                                provider: SocialProvider.google,
+                                onTap: _submitting ? () {} : _google,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: AuthSocialButton(
+                                compact: true,
+                                provider: SocialProvider.apple,
+                                onTap: () => _social('Apple'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        AuthSocialButton(provider: SocialProvider.facebook, onTap: _submitting ? () {} : _facebook),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                "Don't have an account? ",
+                                style: GoogleFonts.urbanist(color: AppColors.ink, fontWeight: FontWeight.w700),
+                              ),
+                              GestureDetector(
+                                onTap: () => context.push('/signup'),
+                                child: Text(
+                                  'Sign Up',
+                                  style: GoogleFonts.urbanist(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

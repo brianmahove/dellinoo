@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../core/iconly.dart';
@@ -43,19 +44,22 @@ String? authErrorMessage(Object error) {
 /// Top of the sign up / log in screens: back arrow on the left, the full logo
 /// centred, and an optional [trailing] widget on the right.
 class AuthHeader extends StatelessWidget {
-  const AuthHeader({super.key, this.showBack = true, this.trailing});
+  const AuthHeader({super.key, this.showBack = true, this.trailing, this.stacked = false});
 
   final bool showBack;
   final Widget? trailing;
 
+  /// Bag above the name (sign-up design) instead of the wide lockup.
+  final bool stacked;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 60,
+      height: stacked ? 96 : 60,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          const BrandLogo(width: 200),
+          stacked ? const BrandLogo(width: 140, stacked: true) : const BrandLogo(width: 200),
           if (showBack)
             Align(
               alignment: Alignment.centerLeft,
@@ -125,12 +129,16 @@ class _AuthFieldState extends State<AuthField> {
         ],
         TextField(
           controller: widget.controller,
+          style: widget.pill ? const TextStyle(fontSize: 14.5) : null,
           keyboardType: widget.keyboardType,
           obscureText: widget.obscure && _hidden,
           textInputAction: widget.textInputAction,
           onChanged: widget.onChanged,
           decoration: InputDecoration(
             hintText: widget.hint,
+            isDense: widget.pill,
+            contentPadding: widget.pill ? const EdgeInsets.symmetric(vertical: 13) : null,
+            hintStyle: widget.pill ? const TextStyle(fontSize: 14) : null,
             errorText: widget.errorText,
             fillColor: widget.pill ? AppColors.surface : authFieldFill,
             border: OutlineInputBorder(borderRadius: radius, borderSide: widget.pill ? pillSide : BorderSide.none),
@@ -144,7 +152,7 @@ class _AuthFieldState extends State<AuthField> {
             ),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 16, right: 12),
-              child: Icon(widget.icon, size: 22, color: widget.pill ? AppColors.primary : AppColors.muted),
+              child: Icon(widget.icon, size: 20, color: widget.pill ? AppColors.primary : AppColors.muted),
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
             suffixIcon: widget.obscure
@@ -240,7 +248,7 @@ extension on AuthPhoneField {
     return Column(
       children: [
         Container(
-          height: 54,
+          height: 46,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: AppColors.surface,
@@ -249,11 +257,11 @@ extension on AuthPhoneField {
           ),
           child: Row(
             children: [
-              const Icon(IconlyLight.call, size: 22, color: AppColors.primary),
+              const Icon(IconlyLight.call, size: 20, color: AppColors.primary),
               const SizedBox(width: 10),
-              const Text('🇿🇼', style: TextStyle(fontSize: 20)),
+              const Text('🇿🇼', style: TextStyle(fontSize: 17)),
               const SizedBox(width: 6),
-              const Text('+263', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+              const Text('+263', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
               Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: AppColors.muted),
               Container(
                 width: 1,
@@ -269,6 +277,7 @@ extension on AuthPhoneField {
                   onChanged: onChanged,
                   decoration: const InputDecoration(
                     hintText: 'Phone Number',
+                    hintStyle: TextStyle(fontSize: 14),
                     isDense: true,
                     filled: false,
                     border: InputBorder.none,
@@ -288,21 +297,92 @@ extension on AuthPhoneField {
 
 /// Soft violet/orange swooshes in the corners behind the sign-up form.
 class AuthBackdrop extends StatelessWidget {
-  const AuthBackdrop({super.key, required this.child});
+  const AuthBackdrop({super.key, required this.child, this.bold = false});
 
   final Widget child;
 
+  /// Big violet/orange waves and a soft lavender wash, as on the welcome screen design.
+  final bool bold;
+
   @override
   Widget build(BuildContext context) {
+    final dark = AppColors.dark;
     return Stack(
       children: [
+        if (bold && !dark)
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFF4EEFF)],
+                ),
+              ),
+            ),
+          ),
         Positioned.fill(
-          child: IgnorePointer(child: CustomPaint(painter: _SwooshPainter(AppColors.dark))),
+          child: IgnorePointer(child: CustomPaint(painter: bold ? _BoldSwooshPainter(dark) : _SwooshPainter(dark))),
         ),
         child,
       ],
     );
   }
+}
+
+class _BoldSwooshPainter extends CustomPainter {
+  _BoldSwooshPainter(this.dark);
+
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final a = dark ? 0.55 : 1.0;
+    Paint grad(Rect r, List<Color> colors, [double alpha = 1]) =>
+        Paint()
+          ..shader = LinearGradient(colors: [for (final c in colors) c.withValues(alpha: alpha * a)]).createShader(r);
+    final all = Offset.zero & size;
+
+    // Top-left: pale wave behind, strong violet wave in front.
+    canvas.drawPath(
+      Path()
+        ..lineTo(w * 0.62, 0)
+        ..quadraticBezierTo(w * 0.25, h * 0.07, 0, h * 0.27)
+        ..close(),
+      Paint()..color = AppColors.primary.withValues(alpha: 0.10 * a),
+    );
+    canvas.drawPath(
+      Path()
+        ..lineTo(w * 0.46, 0)
+        ..quadraticBezierTo(w * 0.17, h * 0.06, 0, h * 0.19)
+        ..close(),
+      grad(all, const [Color(0xFF8B3DFF), AppColors.primary]),
+    );
+
+    // Right: yellow-to-orange sweep.
+    canvas.drawPath(
+      Path()
+        ..moveTo(w, h * 0.17)
+        ..quadraticBezierTo(w * 0.62, h * 0.24, w * 0.3, h * 0.33)
+        ..quadraticBezierTo(w * 0.62, h * 0.31, w, h * 0.27)
+        ..close(),
+      grad(all, const [Color(0xFFFFC107), AppColors.accentOrange], 0.85),
+    );
+
+    // Bottom-right: violet wave.
+    canvas.drawPath(
+      Path()
+        ..moveTo(w, h * 0.86)
+        ..quadraticBezierTo(w * 0.8, h * 0.97, w * 0.38, h)
+        ..lineTo(w, h)
+        ..close(),
+      grad(all, const [AppColors.primary, Color(0xFF8B3DFF)]),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BoldSwooshPainter old) => old.dark != dark;
 }
 
 class _SwooshPainter extends CustomPainter {
@@ -490,11 +570,19 @@ class AuthSocialButton extends StatelessWidget {
             children: [
               SizedBox(width: 26, child: Center(child: _icon())),
               SizedBox(width: compact ? 8 : 12),
+              // Always one line: shrinks a little on narrow phones instead of cutting the label off.
               Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: compact ? 13.5 : 15),
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: GoogleFonts.urbanist(fontWeight: FontWeight.w700, fontSize: compact ? 14 : 15),
+                    ),
+                  ),
                 ),
               ),
             ],
