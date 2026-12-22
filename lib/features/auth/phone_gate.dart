@@ -87,14 +87,12 @@ class _PhoneDialogState extends ConsumerState<_PhoneDialog> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: Padding(
-        padding: const EdgeInsets.all(22),
-        child: Column(
+      child: GlassAlertDialog(
+        title: const Text('Add your phone number'),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Add your phone number', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
             Text(
               'Dellinoo is for customers in Zimbabwe. We use your number for delivery and order updates.',
               style: TextStyle(color: AppColors.muted, height: 1.4),
